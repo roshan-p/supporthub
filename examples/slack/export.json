@@ -1,0 +1,45 @@
+{
+  "name": "customer-support",
+  "messages": [
+    {
+      "user": "jane.acme",
+      "text": "We're seeing webhook timeouts again on production. This is the third time this month. Can someone from FDE help us debug?",
+      "ts": "1723824000"
+    },
+    {
+      "user": "fde.roshan",
+      "text": "Looking into it. Can you share your webhook endpoint URL and recent error logs? Also run FieldKit probes on staging first.",
+      "ts": "1723827600"
+    },
+    {
+      "user": "jane.acme",
+      "text": "The timeout happens specifically on order.created events. Other events work fine. Our handler takes about 45 seconds to process.",
+      "ts": "1723831200"
+    },
+    {
+      "user": "bob.beta",
+      "text": "Our API token expired and we didn't get a warning email. Lost 2 hours of integration testing. Is there a token expiry notification feature?",
+      "ts": "1723900000"
+    },
+    {
+      "user": "fde.roshan",
+      "text": "Token expiry alerts are on the roadmap. For now, set a calendar reminder 30 days before expiry. Docs: api-authentication.md",
+      "ts": "1723903600"
+    },
+    {
+      "user": "carol.gamma",
+      "text": "Order sync is 4 hours behind again. This is blocking our daily reports. Batch job status shows 'stuck' in admin panel.",
+      "ts": "1724000000"
+    },
+    {
+      "user": "fde.roshan",
+      "text": "Restarting the sync worker. Root cause is likely the backlog from last week's maintenance window. Monitoring for 24h.",
+      "ts": "1724003600"
+    },
+    {
+      "user": "dave.delta",
+      "text": "Need help setting up SAML SSO with Okta for our admin users. Is there a step-by-step guide?",
+      "ts": "1724100000"
+    }
+  ]
+}

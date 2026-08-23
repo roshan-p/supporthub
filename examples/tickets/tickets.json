@@ -1,0 +1,66 @@
+[
+  {
+    "id": "1001",
+    "subject": "Webhook delivery timeout after 30 seconds",
+    "description": "Customer Acme Corp reports that order.created webhooks are timing out. They see 504 errors in their logs. Started after upgrading to v2.1.",
+    "status": "open",
+    "tags": ["webhook", "timeout", "acme"],
+    "created_at": "2026-08-15T10:00:00Z"
+  },
+  {
+    "id": "1002",
+    "subject": "Webhook keeps timing out on production",
+    "description": "Same webhook timeout issue as ticket 1001 but on production environment. Customer needs urgent fix before go-live.",
+    "status": "open",
+    "tags": ["webhook", "timeout", "production"],
+    "created_at": "2026-08-16T14:30:00Z"
+  },
+  {
+    "id": "1003",
+    "subject": "API auth token expired unexpectedly",
+    "description": "Customer Beta Inc getting 401 errors. Their API token expired but they thought it was long-lived. Need token refresh documentation.",
+    "status": "resolved",
+    "tags": ["auth", "token", "api"],
+    "created_at": "2026-08-10T09:00:00Z"
+  },
+  {
+    "id": "1004",
+    "subject": "401 unauthorized on all API calls",
+    "description": "Related to auth token issue. Customer rotated keys but old key still cached in their middleware.",
+    "status": "open",
+    "tags": ["auth", "api", "401"],
+    "created_at": "2026-08-17T11:00:00Z"
+  },
+  {
+    "id": "1005",
+    "subject": "Data sync delay between staging and production",
+    "description": "Customer reports 4-hour lag in order sync. Batch job seems stuck. Affects reporting dashboard.",
+    "status": "open",
+    "tags": ["sync", "integration", "orders"],
+    "created_at": "2026-08-18T08:00:00Z"
+  },
+  {
+    "id": "1006",
+    "subject": "Order sync still delayed after restart",
+    "description": "Follow-up on sync delay. Restart helped temporarily but lag returned after 2 hours.",
+    "status": "open",
+    "tags": ["sync", "orders", "integration"],
+    "created_at": "2026-08-20T16:00:00Z"
+  },
+  {
+    "id": "1007",
+    "subject": "SSL certificate error on webhook endpoint",
+    "description": "Customer webhook receiver fails TLS handshake. Certificate expired yesterday.",
+    "status": "resolved",
+    "tags": ["ssl", "webhook", "security"],
+    "created_at": "2026-08-12T12:00:00Z"
+  },
+  {
+    "id": "1008",
+    "subject": "How to configure SSO login for admin dashboard",
+    "description": "New customer needs SAML SSO setup guide. Using Okta as IdP.",
+    "status": "open",
+    "tags": ["login", "sso", "onboarding"],
+    "created_at": "2026-08-19T10:00:00Z"
+  }
+]

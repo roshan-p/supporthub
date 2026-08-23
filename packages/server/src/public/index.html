@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupportHub — Customer Support Intelligence</title>
+  <style>
+    :root { --bg:#0a0e14; --surface:#141a24; --border:#243044; --text:#e8edf5; --muted:#7d8da6; --accent:#6cb6ff; --green:#56d364; --amber:#e3b341; --red:#f85149; --ticket:#a371f7; --slack:#36c5f0; --doc:#56d364; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    header { padding:1rem 2rem; border-bottom:1px solid var(--border); background:var(--surface); display:flex; justify-content:space-between; align-items:center; }
+    header h1 { font-size:1.1rem; }
+    .badge { font-size:.75rem; padding:.2rem .6rem; border-radius:999px; background:rgba(108,182,255,.15); color:var(--accent); }
+    main { max-width:1100px; margin:0 auto; padding:1.5rem; display:grid; gap:1.25rem; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+    @media(max-width:768px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.25rem; }
+    h2 { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:1rem; }
+    input, textarea, button { font:inherit; }
+    .search-row { display:flex; gap:.5rem; }
+    input[type=text] { flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.65rem .85rem; }
+    button { background:var(--accent); color:#000; border:none; padding:.65rem 1.1rem; border-radius:8px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    button.secondary { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .answer { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:1rem; margin-top:1rem; font-size:.9rem; line-height:1.6; white-space:pre-wrap; }
+    .citation { border-left:3px solid var(--border); padding:.5rem .75rem; margin:.5rem 0; font-size:.8rem; background:var(--bg); border-radius:0 6px 6px 0; }
+    .citation.ticket { border-color:var(--ticket); }
+    .citation.slack { border-color:var(--slack); }
+    .citation.doc { border-color:var(--doc); }
+    .issue { padding:.75rem; border:1px solid var(--border); border-radius:6px; margin-bottom:.5rem; font-size:.85rem; }
+    .issue strong { color:var(--amber); }
+    .stats { display:flex; gap:1.5rem; font-size:.85rem; color:var(--muted); }
+    .stats span b { color:var(--text); }
+    .meta { font-size:.75rem; color:var(--muted); margin-top:.5rem; }
+    .confidence-high { color:var(--green); } .confidence-medium { color:var(--amber); } .confidence-low { color:var(--red); }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>SupportHub</h1><span style="color:var(--muted);font-size:.8rem">Customer Support Intelligence Hub</span></div>
+    <span class="badge" id="mode">loading</span>
+  </header>
+  <main>
+    <div class="card">
+      <div class="stats" id="stats"></div>
+      <div style="margin-top:1rem">
+        <button class="secondary" id="ingestBtn">Ingest Example Data</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ask a Question (RAG)</h2>
+      <div class="search-row">
+        <input type="text" id="question" placeholder="e.g. How do I fix webhook timeouts?" />
+        <button id="askBtn">Ask</button>
+      </div>
+      <div id="answerBox" style="display:none">
+        <div class="answer" id="answer"></div>
+        <p class="meta">Confidence: <span id="confidence"></span> · Mode: <span id="answerMode"></span></p>
+        <h2 style="margin-top:1rem">Sources</h2>
+        <div id="citations"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Recurring Issues</h2>
+        <div id="issues"></div>
+      </div>
+      <div class="card">
+        <h2>Recent Queries</h2>
+        <div id="queries"></div>
+      </div>
+    </div>
+  </main>
+  <script>
+    async function loadStats() {
+      const [health, stats] = await Promise.all([
+        fetch('/health').then(r => r.json()),
+        fetch('/api/stats').then(r => r.json()),
+      ]);
+      document.getElementById('mode').textContent = health.ai === 'openai' ? 'OpenAI RAG' : 'Extractive RAG';
+      document.getElementById('stats').innerHTML = `
+        <span><b>${stats.total}</b> documents</span>
+        <span><b>${stats.ticket}</b> tickets</span>
+        <span><b>${stats.doc}</b> docs</span>
+        <span><b>${stats.slack}</b> slack</span>
+        <span><b>${stats.chunks}</b> chunks</span>`;
+    }
+
+    async function loadIssues() {
+      const issues = await (await fetch('/api/issues')).json();
+      document.getElementById('issues').innerHTML = issues.length ? issues.slice(0,8).map(i => `
+        <div class="issue">
+          <strong>${i.theme}</strong> <span style="color:var(--muted)">(${i.count} tickets)</span>
+          <div style="color:var(--muted);margin:.25rem 0">${i.sampleSubjects.map(s=>'• '+s).join('<br>')}</div>
+          <div style="color:var(--accent);font-size:.8rem">→ ${i.suggestedAction}</div>
+        </div>`).join('') : '<p style="color:var(--muted)">Ingest data first</p>';
+    }
+
+    async function loadQueries() {
+      const qs = await (await fetch('/api/queries')).json();
+      document.getElementById('queries').innerHTML = qs.length ? qs.map(q => `
+        <div class="issue"><strong>${q.question}</strong>
+        <div class="meta confidence-${q.confidence}">${q.confidence} · ${q.mode}</div></div>`).join('') : '<p style="color:var(--muted)">No queries yet</p>';
+    }
+
+    document.getElementById('ingestBtn').onclick = async () => {
+      const res = await fetch('/api/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+      const data = await res.json();
+      alert(res.ok ? `Ingested ${data.documents} docs, ${data.chunks} chunks` : data.error);
+      loadStats(); loadIssues();
+    };
+
+    document.getElementById('askBtn').onclick = async () => {
+      const q = document.getElementById('question').value;
+      if (!q) return;
+      const res = await fetch('/api/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ question: q }) });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error); return; }
+      document.getElementById('answerBox').style.display = 'block';
+      document.getElementById('answer').textContent = data.answer;
+      document.getElementById('confidence').textContent = data.confidence;
+      document.getElementById('confidence').className = 'confidence-' + data.confidence;
+      document.getElementById('answerMode').textContent = data.mode;
+      document.getElementById('citations').innerHTML = data.citations.map((c,i) => `
+        <div class="citation ${c.sourceType}">
+          <strong>[${i+1}]</strong> ${c.sourceType.toUpperCase()} — ${c.title}
+          <span style="color:var(--muted)"> (score: ${c.score.toFixed(3)})</span>
+          <div style="margin-top:.25rem;color:var(--muted)">${c.excerpt}</div>
+        </div>`).join('');
+      loadQueries();
+    };
+
+    document.getElementById('question').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('askBtn').click(); });
+
+    loadStats(); loadIssues(); loadQueries();
+  </script>
+</body>
+</html>

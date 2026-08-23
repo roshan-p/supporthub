@@ -1,0 +1,11 @@
+services:
+  supporthub:
+    build: .
+    ports: ["3870:3870"]
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+      - SUPPORTHUB_DATA_DIR=/data
+    volumes: [supporthub-data:/data]
+volumes:
+  supporthub-data:
